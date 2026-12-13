@@ -1,717 +1,737 @@
 <!DOCTYPE html>
-<html lang="my">
+<html lang="my" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mingalar Chat — 1-on-1 Real-time Messaging</title>
+    <title>မင်္ဂလာဖိတ်စာ | Wedding Invitation</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Padauk for crisp Myanmar typography & Cormorant Garamond / Inter for English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Tone.js for gentle ambient chime (no external audio file dependency) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                        myanmar: ['"Padauk"', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Inter"', '"Padauk"', 'sans-serif'],
+                    },
+                    colors: {
+                        ivory: '#FDFBF7',
+                        cream: '#F6F0E6',
+                        gold: {
+                            light: '#E5C98B',
+                            DEFAULT: '#C59B48',
+                            dark: '#9A742A',
+                        },
+                        burgundy: {
+                            light: '#9E4758',
+                            DEFAULT: '#722637',
+                            dark: '#4D1622',
+                        },
+                        kbz: '#0054A6'
+                    },
+                    animation: {
+                        'ken-burns': 'kenBurns 14s ease-in-out infinite alternate',
+                        'float-slow': 'floatSlow 6s ease-in-out infinite',
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                    },
+                    keyframes: {
+                        kenBurns: {
+                            '0%': { transform: 'scale(1) translate(0%, 0%)' },
+                            '100%': { transform: 'scale(1.14) translate(-2%, -1.5%)' },
+                        },
+                        floatSlow: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(18px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
                     }
                 }
             }
         }
     </script>
+
     <style>
-        /* Custom sleek scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        body {
+            background-color: #FDFBF7;
+            color: #3D2B24;
+            font-family: 'Padauk', 'Inter', sans-serif;
+            overflow-x: hidden;
         }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.2);
+
+        /* Subtle floral/gold ornamental border */
+        .gold-frame {
+            border: 1px solid rgba(197, 155, 72, 0.45);
+            box-shadow: 0 12px 35px -10px rgba(114, 38, 55, 0.12);
         }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(99, 102, 241, 0.35);
-            border-radius: 9999px;
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #9A742A 0%, #D4AF37 50%, #8C6420 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(99, 102, 241, 0.6);
+
+        /* Falling petal canvas behind content */
+        #petal-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Custom Toggle Switch Pill Transition */
+        .switch-pill-bg {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.35s ease;
+        }
+
+        /* Smooth Ken Burns Zoom/Pan for Pre-wedding Carousel */
+        .slide-active .ken-burns-img {
+            animation: kenBurns 12s ease-in-out infinite alternate;
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+<body class="antialiased selection:bg-gold/20 selection:text-burgundy">
 
-    <!-- Toast Notification Banner (Replaces browser alerts) -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <!-- Floating Petal & Sparkle Background Canvas -->
+    <canvas id="petal-canvas"></canvas>
 
-    <!-- =====================================================================
-         1. AUTHENTICATION SCREEN (LOGIN & SIGN UP)
-    ====================================================================== -->
-    <section id="auth-screen" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-        <!-- Ambient Background Glows -->
-        <div class="fixed -top-24 -left-24 w-96 h-96 bg-indigo-600/25 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="fixed -bottom-24 -right-24 w-96 h-96 bg-purple-600/25 rounded-full blur-3xl pointer-events-none"></div>
+    <!-- Floating Ambient Music Toggle Button -->
+    <button id="music-toggle" onclick="toggleAmbientMusic()" aria-label="Toggle Music"
+        class="fixed bottom-5 right-5 z-40 flex items-center gap-2 bg-white/90 backdrop-blur-md border border-gold/40 text-burgundy px-3.5 py-2.5 rounded-full shadow-lg hover:scale-105 active:scale-95 transition-all">
+        <span id="music-icon" class="text-gold-dark">
+            <!-- Music Note Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+        </span>
+        <span id="music-label" class="text-xs font-medium">တေးသံဖွင့်ရန်</span>
+    </button>
 
-        <div class="w-full max-w-md bg-slate-900/80 backdrop-blur-2xl border border-slate-800/80 rounded-3xl shadow-2xl p-6 sm:p-8 relative z-10">
-            <!-- App Logo & Title -->
-            <div class="text-center mb-6">
-                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 shadow-lg shadow-indigo-600/30 mb-3">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                    </svg>
-                </div>
-                <h1 class="text-2xl font-bold tracking-tight text-white">Mingalar Chat</h1>
-                <p class="text-xs sm:text-sm text-slate-400 mt-1">သူငယ်ချင်းများနှင့် တိုက်ရိုက် 1-on-1 စကားပြောပါ</p>
-            </div>
-
-            <!-- Firebase Config Warning Banner (Shown if user hasn't pasted their Firebase Config yet) -->
-            <div id="config-warning" class="hidden mb-5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed">
-                <p class="font-semibold text-amber-300 mb-1">⚠️ Firebase Setup လိုအပ်ပါသည်</p>
-                <p>GitHub Pages တွင် အသုံးပြုရန် <code class="bg-slate-950 px-1.5 py-0.5 rounded text-amber-300">firebaseConfig</code> နေရာ၌ သင်၏ Firebase Project Config ကို ထည့်သွင်းပေးပါ။</p>
-            </div>
-
-            <!-- Google Sign-In Button -->
-            <button id="google-signin-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-900 font-semibold text-sm flex items-center justify-center gap-3 shadow-md transition-all duration-150">
-                <svg class="w-5 h-5" viewBox="0 0 24 24">
-                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-                </svg>
-                <span>Google အကောင့်ဖြင့် ဝင်ရောက်မည်</span>
-            </button>
-
-            <!-- Divider -->
-            <div class="relative my-5">
-                <div class="absolute inset-0 flex items-center">
-                    <div class="w-full border-t border-slate-800"></div>
-                </div>
-                <div class="relative flex justify-center text-xs">
-                    <span class="px-3 bg-slate-900 text-slate-500">သို့မဟုတ် Email ဖြင့် အကောင့်ဖွင့်/ဝင်ပါ</span>
-                </div>
-            </div>
-
-            <!-- Auth Mode Switcher Tabs (Login / Sign Up) -->
-            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-950/80 border border-slate-800/80 mb-5">
-                <button id="tab-login" type="button" class="py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition-all">
-                    Log In (ဝင်ရန်)
-                </button>
-                <button id="tab-signup" type="button" class="py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all">
-                    Sign Up (အကောင့်ဖောက်ရန်)
-                </button>
-            </div>
-
-            <!-- Email & Password Form -->
-            <form id="auth-form" class="space-y-3.5">
-                <!-- Display Name (Only visible on Sign Up) -->
-                <div id="name-field-wrapper" class="hidden">
-                    <label for="auth-name" class="block text-xs font-medium text-slate-300 mb-1.5">အမည် (Display Name)</label>
-                    <input id="auth-name" type="text" placeholder="ဥပမာ - Aung Aung" class="w-full px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm text-white placeholder-slate-500 transition-all">
-                </div>
-
-                <div>
-                    <label for="auth-email" class="block text-xs font-medium text-slate-300 mb-1.5">အီးမေးလ် (Email Address)</label>
-                    <input id="auth-email" type="email" required placeholder="name@example.com" class="w-full px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm text-white placeholder-slate-500 transition-all">
-                </div>
-
-                <div>
-                    <label for="auth-password" class="block text-xs font-medium text-slate-300 mb-1.5">စကားဝှက် (Password)</label>
-                    <input id="auth-password" type="password" required minlength="6" placeholder="အနည်းဆုံး ၆ လုံးထည့်ပါ" class="w-full px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm text-white placeholder-slate-500 transition-all">
-                </div>
-
-                <button id="auth-submit-btn" type="submit" class="w-full py-3 px-4 mt-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition-all duration-150">
-                    Log In ဝင်မည်
-                </button>
-            </form>
+    <!-- Toast Notification Box (Replaces alert()) -->
+    <div id="toast-box" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4">
+        <div class="bg-burgundy text-ivory px-5 py-2.5 rounded-full shadow-xl border border-gold/50 text-sm flex items-center gap-2">
+            <svg class="w-4 h-4 text-gold-light shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toast-message">ကူးယူပြီးပါပြီ</span>
         </div>
-    </section>
+    </div>
 
-    <!-- =====================================================================
-         2. HOME PAGE / 1-ON-1 REAL-TIME CHAT DASHBOARD
-    ====================================================================== -->
-    <section id="chat-dashboard" class="hidden h-screen max-w-7xl mx-auto p-0 sm:p-4 flex items-center justify-center">
-        <div class="w-full h-full sm:h-[90vh] bg-slate-900/85 backdrop-blur-2xl border-0 sm:border border-slate-800/80 sm:rounded-3xl shadow-2xl overflow-hidden flex">
+    <!-- Main Mobile-First Invitation Container -->
+    <main class="relative z-20 max-w-xl mx-auto px-4 py-8 sm:py-12 space-y-12">
 
-            <!-- LEFT SIDEBAR: Current Profile + Searchable Contacts List -->
-            <aside id="contacts-sidebar" class="w-full md:w-80 lg:w-96 bg-slate-950/60 border-r border-slate-800/80 flex flex-col shrink-0">
-                <!-- Logged-in User Profile Header -->
-                <div class="p-4 border-b border-slate-800/80 flex items-center justify-between gap-3 bg-slate-900/60">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="relative shrink-0">
-                            <img id="current-user-avatar" src="https://placehold.co/80x80/4f46e5/ffffff?text=U" alt="My Avatar" onerror="this.src='https://placehold.co/80x80/4f46e5/ffffff?text=U'" class="w-11 h-11 rounded-2xl object-cover border border-indigo-500/40">
-                            <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-slate-900" title="Online"></span>
-                        </div>
-                        <div class="min-w-0">
-                            <h2 id="current-user-name" class="text-sm font-semibold text-white truncate">Loading...</h2>
-                            <p id="current-user-email" class="text-[11px] text-slate-400 truncate">user@example.com</p>
-                        </div>
-                    </div>
+        <!-- =========================================================
+             1. HERO / OPENING COVER SECTION
+             ========================================================= -->
+        <header class="relative bg-white/90 backdrop-blur-sm rounded-3xl p-7 sm:p-10 text-center gold-frame overflow-hidden animate-fade-in-up">
+            <!-- Decorative Corner Flourishes -->
+            <div class="absolute top-3 left-3 w-10 h-10 border-t-2 border-l-2 border-gold/50 rounded-tl-xl"></div>
+            <div class="absolute top-3 right-3 w-10 h-10 border-t-2 border-r-2 border-gold/50 rounded-tr-xl"></div>
+            <div class="absolute bottom-3 left-3 w-10 h-10 border-b-2 border-l-2 border-gold/50 rounded-bl-xl"></div>
+            <div class="absolute bottom-3 right-3 w-10 h-10 border-b-2 border-r-2 border-gold/50 rounded-br-xl"></div>
 
-                    <!-- Sign Out Button -->
-                    <button id="logout-btn" type="button" title="Log Out (ထွက်ရန်)" class="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition-all active:scale-95 shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-                        </svg>
-                    </button>
+            <p class="text-xs uppercase tracking-[0.25em] text-gold-dark font-semibold mb-2">Wedding Invitation</p>
+            <h2 class="text-lg sm:text-xl font-bold text-burgundy mb-4">မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ</h2>
+
+            <!-- Ornamental Divider -->
+            <div class="flex items-center justify-center gap-3 my-4">
+                <span class="h-[1px] w-12 bg-gradient-to-r from-transparent to-gold"></span>
+                <svg class="w-5 h-5 text-gold" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-gold"></span>
+            </div>
+
+            <!-- Couple Names (Edit names here) -->
+            <div class="my-6 space-y-2">
+                <h1 class="text-2xl sm:text-3xl font-bold gold-gradient-text leading-relaxed">
+                    မောင်ထက်မြက်လင်း
+                </h1>
+                <p class="font-serif italic text-xl text-gold-dark">&amp;</p>
+                <h1 class="text-2xl sm:text-3xl font-bold gold-gradient-text leading-relaxed">
+                    မပန်းအိဖြိုး
+                </h1>
+            </div>
+
+            <p class="text-sm sm:text-base text-stone-600 leading-relaxed max-w-md mx-auto">
+                ကျွန်ုပ်တို့၏ မင်္ဂလာအခမ်းအနားသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာဖြင့် ဖိတ်ကြားအပ်ပါသည်။
+            </p>
+
+            <!-- Wedding Date Badge -->
+            <div class="mt-6 inline-block bg-cream border border-gold/40 rounded-2xl px-6 py-3">
+                <p class="text-xs text-gold-dark uppercase tracking-wider font-semibold">Save The Date</p>
+                <p class="text-base sm:text-lg font-bold text-burgundy mt-0.5">၂၀၂၇ ခုနှစ်၊ ဇန်နဝါရီလ (၂၄) ရက်၊ တနင်္ဂနွေနေ့</p>
+                <p class="text-xs sm:text-sm text-stone-600 mt-0.5">နံနက် ၉:၀၀ နာရီ မှ ၁၁:၃၀ နာရီ အထိ</p>
+            </div>
+
+            <!-- Live Countdown Timer -->
+            <div id="countdown" class="grid grid-cols-4 gap-2 sm:gap-3 mt-6 max-w-sm mx-auto">
+                <div class="bg-ivory border border-gold/30 rounded-xl p-2.5">
+                    <span id="cd-days" class="block text-xl sm:text-2xl font-serif font-bold text-burgundy">00</span>
+                    <span class="text-[11px] text-stone-500">ရက်</span>
                 </div>
-
-                <!-- Search Contacts Input -->
-                <div class="p-3.5 border-b border-slate-800/60">
-                    <div class="relative">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                        </svg>
-                        <input id="search-users-input" type="text" placeholder="အမည် သို့မဟုတ် Email ဖြင့် ရှာပါ..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-900/90 border border-slate-800 focus:border-indigo-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500 transition-all">
-                    </div>
+                <div class="bg-ivory border border-gold/30 rounded-xl p-2.5">
+                    <span id="cd-hours" class="block text-xl sm:text-2xl font-serif font-bold text-burgundy">00</span>
+                    <span class="text-[11px] text-stone-500">နာရီ</span>
                 </div>
-
-                <!-- Users / Contacts Directory Header -->
-                <div class="px-4 pt-3 pb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    <span>အသုံးပြုသူများ (Contacts)</span>
-                    <span id="users-count-badge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">0</span>
+                <div class="bg-ivory border border-gold/30 rounded-xl p-2.5">
+                    <span id="cd-mins" class="block text-xl sm:text-2xl font-serif font-bold text-burgundy">00</span>
+                    <span class="text-[11px] text-stone-500">မိနစ်</span>
                 </div>
-
-                <!-- Scrollable User List -->
-                <div id="users-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5">
-                    <!-- Contacts dynamically injected here -->
+                <div class="bg-ivory border border-gold/30 rounded-xl p-2.5">
+                    <span id="cd-secs" class="block text-xl sm:text-2xl font-serif font-bold text-burgundy">00</span>
+                    <span class="text-[11px] text-stone-500">စက္ကန့်</span>
                 </div>
-            </aside>
+            </div>
+        </header>
 
-            <!-- RIGHT MAIN AREA: 1-on-1 Private Chat Window -->
-            <main id="chat-main-area" class="hidden md:flex flex-1 flex-col bg-slate-900/40 relative">
+        <!-- =========================================================
+             2. WEDDING INVITATION CARD PHOTO (မင်္ဂလာဆောင်ဖိတ်စာရွက်ပုံ)
+             ========================================================= -->
+        <section class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 gold-frame">
+            <div class="text-center mb-5">
+                <span class="text-xs uppercase tracking-widest text-gold-dark font-semibold">Official Card</span>
+                <h3 class="text-xl font-bold text-burgundy mt-1">မင်္ဂလာဆောင်ဖိတ်စာရွက်</h3>
+                <p class="text-xs text-stone-500 mt-1">ပုံကိုနှိပ်၍ အကြီးချဲ့ကြည့်ရှုနိုင်ပါသည်</p>
+            </div>
+
+            <!-- 
+                GITHUB PAGES INSTRUCTION:
+                သင်၏ မင်္ဂလာဆောင်ဖိတ်စာပုံကို GitHub repo ထဲရှိ "images/invitation-card.jpg" တွင်ထည့်ပါ။
+                ပုံမထည့်ရသေးခင် လှပနေစေရန် fallback SVG ဖိတ်စာဒီဇိုင်းကို အလိုအလျောက် ပြသပေးထားပါသည်။
+            -->
+            <div onclick="openLightbox(document.getElementById('invitation-card-img').src)"
+                 class="group relative cursor-pointer rounded-2xl overflow-hidden border-2 border-gold/40 shadow-md bg-cream transition-transform duration-300 hover:scale-[1.01]">
                 
-                <!-- Empty State (Before selecting a contact) -->
-                <div id="no-chat-selected" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
-                    <div class="w-20 h-20 rounded-3xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mb-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                <img id="invitation-card-img"
+                     src="./images/invitation-card.jpg"
+                     alt="မင်္ဂလာဆောင်ဖိတ်စာရွက်ပုံ"
+                     class="w-full h-auto object-cover"
+                     onerror="this.onerror=null; this.src='https://placehold.co/800x1100/FDFBF7/722637?text=%E1%80%99%E1%80%84%E1%80%BA%E1%80%B9%E1%80%82%E1%80%9C%E1%80%AC%E1%80%96%E1%80%AD%E1%80%90%E1%80%BA%E1%80%85%E1%80%AC%E1%80%9B%E1%80%BD%E1%80%80%E1%80%BA%E1%80%95%E1%80%AF%E1%80%B6%0A(images/invitation-card.jpg)';">
+
+                <!-- Zoom Overlay Hint -->
+                <div class="absolute inset-0 bg-burgundy/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span class="bg-white/95 text-burgundy px-4 py-2 rounded-full text-xs font-semibold shadow-lg flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
                         </svg>
+                        ဖိတ်စာအပြည့်အစုံကြည့်ရန်
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             3. PRE-WEDDING PHOTOS WITH MOTION (Ken Burns Effect)
+             ========================================================= -->
+        <section class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 gold-frame">
+            <div class="text-center mb-5">
+                <span class="text-xs uppercase tracking-widest text-gold-dark font-semibold">Our Moments</span>
+                <h3 class="text-xl font-bold text-burgundy mt-1">Pre-Wedding အမှတ်တရပုံရိပ်များ</h3>
+            </div>
+
+            <!-- Motion Photo Carousel Container -->
+            <div class="relative rounded-2xl overflow-hidden border border-gold/40 shadow-lg aspect-[4/5] bg-stone-900">
+                <!-- Slides Wrapper -->
+                <div id="prewedding-slider" class="w-full h-full relative">
+                    <!-- 
+                        GITHUB PAGES INSTRUCTION:
+                        သင်၏ Pre-wedding ဓာတ်ပုံများကို "images/prewedding-1.jpg", "images/prewedding-2.jpg", "images/prewedding-3.jpg" 
+                        အဖြစ် ထည့်သွင်းပါ။ Motion (Ken Burns Zoom & Pan) အလိုအလျောက် အလုပ်လုပ်ပါမည်။
+                    -->
+                    <!-- Slide 1 -->
+                    <div class="carousel-slide slide-active absolute inset-0 transition-opacity duration-1000 opacity-100">
+                        <img src="./images/prewedding-1.jpg"
+                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80';"
+                             alt="Pre-wedding Photo 1"
+                             class="ken-burns-img w-full h-full object-cover">
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-5 text-white">
+                            <p class="font-serif italic text-lg text-gold-light">Forever Begins Today</p>
+                            <p class="text-xs text-white/90">ချစ်ခြင်းမေတ္တာဖြင့် တည်ဆောက်သော နေ့ရက်များ</p>
+                        </div>
                     </div>
-                    <h3 class="text-lg font-semibold text-white">စကားပြောရန် လူတစ်ဦးကို ရွေးချယ်ပါ</h3>
-                    <p class="text-xs sm:text-sm text-slate-400 max-w-sm mt-1.5 leading-relaxed">
-                        ဘယ်ဘက်စာရင်းထဲမှ သူငယ်ချင်းတစ်ဦးဦးကို နှိပ်ပြီး တစ်ဦးချင်း (1-on-1) သီးသန့် စကားစတင်ပြောဆိုနိုင်ပါပြီ။
-                    </p>
+
+                    <!-- Slide 2 -->
+                    <div class="carousel-slide absolute inset-0 transition-opacity duration-1000 opacity-0 pointer-events-none">
+                        <img src="./images/prewedding-2.jpg"
+                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80';"
+                             alt="Pre-wedding Photo 2"
+                             class="ken-burns-img w-full h-full object-cover">
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-5 text-white">
+                            <p class="font-serif italic text-lg text-gold-light">Two Hearts, One Soul</p>
+                            <p class="text-xs text-white/90">အတူလျှောက်လှမ်းမည့် အနာဂတ်ခရီးလမ်း</p>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3 -->
+                    <div class="carousel-slide absolute inset-0 transition-opacity duration-1000 opacity-0 pointer-events-none">
+                        <img src="./images/prewedding-3.jpg"
+                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80';"
+                             alt="Pre-wedding Photo 3"
+                             class="ken-burns-img w-full h-full object-cover">
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-5 text-white">
+                            <p class="font-serif italic text-lg text-gold-light">Together Always</p>
+                            <p class="text-xs text-white/90">ထာဝရလက်တွဲသွားမည့် ချစ်သူနှစ်ဦး</p>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Active 1-on-1 Conversation View -->
-                <div id="active-chat-container" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-                    <!-- Chat Partner Header -->
-                    <header class="p-3.5 sm:p-4 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <!-- Mobile Back Button -->
-                            <button id="mobile-back-btn" type="button" aria-label="Back to contacts" class="md:hidden p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="15 18 9 12 15 6"/>
-                                </svg>
-                            </button>
+                <!-- Previous / Next Controls -->
+                <button onclick="changeSlide(-1)" aria-label="Previous Photo"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 bg-white/75 hover:bg-white text-burgundy p-2.5 rounded-full shadow-md backdrop-blur-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <button onclick="changeSlide(1)" aria-label="Next Photo"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 bg-white/75 hover:bg-white text-burgundy p-2.5 rounded-full shadow-md backdrop-blur-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
 
-                            <div class="relative shrink-0">
-                                <img id="partner-avatar" src="https://placehold.co/80x80/6366f1/ffffff?text=P" alt="Partner Avatar" onerror="this.src='https://placehold.co/80x80/6366f1/ffffff?text=P'" class="w-10 h-10 rounded-2xl object-cover border border-slate-700">
-                                <span id="partner-status-dot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900"></span>
-                            </div>
+                <!-- Slide Indicators -->
+                <div class="absolute top-3 right-3 flex gap-1.5 bg-black/30 backdrop-blur-sm px-2.5 py-1.5 rounded-full">
+                    <button onclick="goToSlide(0)" class="slide-dot w-2 h-2 rounded-full bg-white transition-all"></button>
+                    <button onclick="goToSlide(1)" class="slide-dot w-2 h-2 rounded-full bg-white/40 transition-all"></button>
+                    <button onclick="goToSlide(2)" class="slide-dot w-2 h-2 rounded-full bg-white/40 transition-all"></button>
+                </div>
+            </div>
+        </section>
 
-                            <div class="min-w-0">
-                                <h3 id="partner-name" class="text-sm sm:text-base font-semibold text-white truncate">Partner Name</h3>
-                                <p id="partner-status-text" class="text-[11px] text-emerald-400 truncate">Online</p>
-                            </div>
+        <!-- =========================================================
+             4. SHORT WEDDING VIDEO SECTION (ဗီဒီယိုအတိုလေး)
+             ========================================================= -->
+        <section class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 gold-frame">
+            <div class="text-center mb-5">
+                <span class="text-xs uppercase tracking-widest text-gold-dark font-semibold">Pre-Wedding Film</span>
+                <h3 class="text-xl font-bold text-burgundy mt-1">အမှတ်တရ ဗီဒီယိုအတိုလေး</h3>
+            </div>
+
+            <!-- 
+                GITHUB PAGES INSTRUCTION:
+                သင်၏ Pre-wedding ဗီဒီယိုဖိုင်ကို "videos/prewedding.mp4" တွင်ထည့်ပါ (GitHub တွင် 25MB အောက် MP4 ဖိုင်ဆိုလျှင် အကောင်းဆုံးဖြစ်ပါသည်)။
+                Poster ပုံအတွက် "images/video-poster.jpg" ကို အသုံးပြုထားပါသည်။
+            -->
+            <div class="relative rounded-2xl overflow-hidden border-2 border-gold/40 shadow-lg bg-stone-900">
+                <video id="wedding-video"
+                       controls
+                       playsinline
+                       preload="metadata"
+                       poster="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80"
+                       class="w-full aspect-video object-cover">
+                    <source src="./videos/prewedding.mp4" type="video/mp4">
+                    <!-- Fallback sample romantic video if local file is not uploaded yet -->
+                    <source src="https://assets.mixkit.co/videos/preview/mixkit-bride-and-groom-walking-in-a-park-42718-large.mp4" type="video/mp4">
+                    သင့် Browser တွင် Video ဖွင့်၍မရနိုင်ပါ။
+                </video>
+            </div>
+            <p class="text-center text-xs text-stone-500 mt-3">
+                ဗီဒီယိုကြည့်ရှုရန် Play ခလုတ်ကို နှိပ်ပါ
+            </p>
+        </section>
+
+        <!-- =========================================================
+             5. RSVP TOGGLE SWITCH (ပွဲတက်မယ် / မတက်ဘူး Switch & KBZPay QR)
+             ========================================================= -->
+        <section class="bg-white/95 backdrop-blur-sm rounded-3xl p-6 sm:p-8 gold-frame">
+            <div class="text-center mb-6">
+                <span class="text-xs uppercase tracking-widest text-gold-dark font-semibold">RSVP &amp; Gift</span>
+                <h3 class="text-xl font-bold text-burgundy mt-1">မင်္ဂလာပွဲ တက်ရောက်မှု အကြောင်းပြန်ရန်</h3>
+                <p class="text-xs sm:text-sm text-stone-600 mt-1">
+                    အောက်ပါခလုတ်နှစ်ခုမှ တစ်ခုကို ရွေးချယ်နှိပ်ပေးပါရှင်/ခင်ဗျာ
+                </p>
+            </div>
+
+            <!-- Interactive Two-State Pill Switch -->
+            <div class="relative bg-cream p-1.5 rounded-2xl border border-gold/40 grid grid-cols-2 gap-1 max-w-md mx-auto shadow-inner">
+                <!-- Sliding Background Indicator -->
+                <div id="switch-indicator"
+                     class="switch-pill-bg absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-0.375rem)] bg-burgundy rounded-xl shadow-md">
+                </div>
+
+                <!-- Option 1: Will Attend (ပွဲတက်မယ်) -->
+                <button type="button" id="btn-attend" onclick="setRsvpState('attend')"
+                    class="relative z-10 py-3 px-2 rounded-xl text-sm sm:text-base font-bold transition-colors duration-300 text-white flex items-center justify-center gap-1.5">
+                    <span>🥂</span>
+                    <span>ပွဲတက်မယ်</span>
+                </button>
+
+                <!-- Option 2: Cannot Attend (မတက်ဘူး -> Shows KBZPay Scan) -->
+                <button type="button" id="btn-decline" onclick="setRsvpState('decline')"
+                    class="relative z-10 py-3 px-2 rounded-xl text-sm sm:text-base font-bold transition-colors duration-300 text-burgundy flex items-center justify-center gap-1.5">
+                    <span>💌</span>
+                    <span>မတက်ဘူး</span>
+                </button>
+            </div>
+
+            <!-- =====================================================
+                 STATE A: WILL ATTEND PANEL (ပွဲတက်မယ် နှိပ်ထားချိန်)
+                 ===================================================== -->
+            <div id="panel-attend" class="mt-6 transition-all duration-300">
+                <div class="bg-ivory border border-gold/30 rounded-2xl p-5 space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gold/20 text-gold-dark flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
                         </div>
-
-                        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[11px] font-medium text-indigo-300">
-                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
-                            1-on-1 Private Chat
-                        </span>
-                    </header>
-
-                    <!-- Messages Feed -->
-                    <div id="messages-feed" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
-                        <!-- Real-time chat bubbles dynamically injected here -->
+                        <div>
+                            <h4 class="font-bold text-burgundy text-base">မင်္ဂလာခန်းမ နေရာ</h4>
+                            <p class="text-sm text-stone-700 mt-0.5">Htoo Tint Mobile (Ballroom 1), အင်ပင်လမ်း၊ အင်ပင်မြို့။</p>
+                            <a href="https://maps.google.com/?q=Htoo+Tint+Mobile" target="_blank" rel="noopener"
+                               class="inline-flex items-center gap-1 text-xs font-semibold text-gold-dark hover:text-burgundy underline mt-1.5">
+                                Google Map တွင် လမ်းညွှန်ကြည့်ရန် →
+                            </a>
+                        </div>
                     </div>
 
-                    <!-- Message Input Bar -->
-                    <form id="message-form" class="p-3 sm:p-4 border-t border-slate-800/80 bg-slate-900/80 flex items-center gap-2.5">
-                        <input id="message-input" type="text" autocomplete="off" placeholder="မက်ဆေ့ချ် ရိုက်ထည့်ပါ..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm text-white placeholder-slate-500 transition-all">
-                        <button type="submit" aria-label="Send Message" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-95 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 flex items-center gap-2 transition-all shrink-0">
-                            <span class="hidden sm:inline">ပို့မည်</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                            </svg>
+                    <hr class="border-gold/20">
+
+                    <!-- Quick Guest Confirmation Form -->
+                    <form onsubmit="submitAttendForm(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">ဧည့်သည်တော် အမည်</label>
+                            <input type="text" id="guest-name" required placeholder="ဥပမာ - ကိုအောင်အောင် နှင့် မိသားစု"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gold/40 text-sm focus:outline-none focus:border-burgundy">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">တက်ရောက်မည့် လူဦးရေ</label>
+                            <select id="guest-count" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gold/40 text-sm focus:outline-none focus:border-burgundy">
+                                <option value="1">၁ ဦး</option>
+                                <option value="2" selected>၂ ဦး</option>
+                                <option value="3">၃ ဦး</option>
+                                <option value="4">၄ ဦး နှင့်အထက်</option>
+                            </select>
+                        </div>
+                        <button type="submit"
+                            class="w-full py-3 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-bold text-sm shadow-md transition active:scale-[0.99]">
+                            တက်ရောက်မည်ဖြစ်ကြောင်း အတည်ပြုမည်
                         </button>
                     </form>
+
+                    <div id="attend-confirmed-msg" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3.5 text-center text-sm">
+                        ကျေးဇူးအထူးတင်ရှိပါသည်! မင်္ဂလာပွဲနေ့တွင် နွေးထွေးစွာ ကြိုဆိုလျက်ရှိပါသည်။
+                    </div>
                 </div>
-            </main>
+            </div>
+
+            <!-- =====================================================
+                 STATE B: CANNOT ATTEND PANEL -> KBZPAY SCAN PHOTO
+                 ===================================================== -->
+            <div id="panel-decline" class="hidden mt-6 transition-all duration-300">
+                <div class="bg-gradient-to-b from-blue-50/80 to-ivory border-2 border-kbz/25 rounded-2xl p-5 sm:p-6 text-center space-y-4 shadow-sm">
+                    <!-- KBZPay Header Badge -->
+                    <div class="inline-flex items-center gap-2 bg-kbz text-white px-4 py-1.5 rounded-full text-xs font-bold tracking-wide shadow-sm">
+                        <span>KBZPay</span>
+                        <span>•</span>
+                        <span>မင်္ဂလာလက်ဖွဲ့ ပေးပို့ရန်</span>
+                    </div>
+
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        အကြောင်းအမျိုးမျိုးကြောင့် လူကိုယ်တိုင် မတက်ရောက်နိုင်သော်လည်း အဝေးမှ မေတ္တာပို့သပေးသည့်အတွက် ကျေးဇူးအထူးတင်ရှိပါသည်။ အောက်ပါ <strong class="text-kbz">KBZPay QR Code</strong> ကို Scan ဖတ်၍ မင်္ဂလာလက်ဖွဲ့ ပေးပို့နိုင်ပါသည်။
+                    </p>
+
+                    <!-- 
+                        GITHUB PAGES INSTRUCTION:
+                        သင်၏ KBZPay QR Code ပုံကို GitHub repo ထဲရှိ "images/kbzpay-qr.jpg" တွင်ထည့်ပါ။
+                    -->
+                    <div class="relative max-w-[240px] mx-auto bg-white p-3.5 rounded-2xl border-2 border-kbz/30 shadow-md">
+                        <img id="kbz-qr-img"
+                             src="./images/kbzpay-qr.jpg"
+                             alt="KBZPay QR Scan Photo"
+                             class="w-full h-auto rounded-xl"
+                             onerror="this.onerror=null; this.src='https://placehold.co/400x400/FFFFFF/0054A6?text=KBZPay+QR+Scan%0A(images/kbzpay-qr.jpg)';">
+                        <p class="text-[11px] font-bold text-kbz mt-2">Scan with KBZPay App</p>
+                    </div>
+
+                    <!-- Account Details + One-Click Copy Phone Number -->
+                    <div class="bg-white rounded-xl p-3.5 border border-kbz/20 max-w-xs mx-auto space-y-1.5">
+                        <p class="text-xs text-stone-500">အကောင့်အမည် (Account Name)</p>
+                        <p class="text-sm font-bold text-stone-800">U Htet Myat Lin / Daw Pan Ei Phyo</p>
+                        
+                        <div class="pt-1 flex items-center justify-center gap-2">
+                            <span id="kbz-phone" class="font-mono font-bold text-base text-kbz">09781870720</span>
+                            <button type="button" onclick="copyKbzNumber()"
+                                class="bg-kbz/10 hover:bg-kbz hover:text-white text-kbz text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                                နံပါတ်ကူးယူရန်
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-xs text-stone-500 pb-6 space-y-1">
+            <p class="font-serif italic text-base text-burgundy">With Love, Htet Myat Lin &amp; Pan Ei Phyo</p>
+            <p>မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံကြပါစေ</p>
+        </footer>
+
+    </main>
+
+    <!-- Fullscreen Lightbox Modal for Wedding Invitation Card -->
+    <div id="lightbox-modal" onclick="closeLightbox()"
+         class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="relative max-w-2xl w-full max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()"
+                class="self-end mb-2 bg-white/20 hover:bg-white text-white hover:text-burgundy px-3.5 py-1.5 rounded-full text-xs font-bold transition">
+                ✕ ပိတ်မည်
+            </button>
+            <img id="lightbox-img" src="" alt="Full Invitation Card" class="max-h-[82vh] w-auto rounded-2xl shadow-2xl border border-gold/50">
         </div>
-    </section>
+    </div>
 
-    <!-- =====================================================================
-         FIREBASE SDK (AUTH + CLOUD FIRESTORE) & REAL-TIME CHAT LOGIC
-    ====================================================================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import {
-            getAuth,
-            GoogleAuthProvider,
-            signInWithPopup,
-            createUserWithEmailAndPassword,
-            signInWithEmailAndPassword,
-            updateProfile,
-            signOut,
-            onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            setDoc,
-            addDoc,
-            collection,
-            onSnapshot,
-            serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script>
+        /* =============================================================
+           1. RSVP TOGGLE SWITCH LOGIC (ပွဲတက်မယ် / မတက်ဘူး)
+           ============================================================= */
+        function setRsvpState(state) {
+            const indicator = document.getElementById('switch-indicator');
+            const btnAttend = document.getElementById('btn-attend');
+            const btnDecline = document.getElementById('btn-decline');
+            const panelAttend = document.getElementById('panel-attend');
+            const panelDecline = document.getElementById('panel-decline');
 
-        /**
-         * ===================================================================
-         * STEP 1: PASTE YOUR FIREBASE PROJECT CONFIG HERE FOR GITHUB PAGES
-         * (Firebase Console -> Project Settings -> Your Apps -> Web App Config)
-         * ===================================================================
-         */
-        const DEFAULT_FIREBASE_CONFIG = {
-            apiKey: "AIzaSyDfojAstWQ04XYDN6xV-CcrYBaKlE4waUE",
-            authDomain: "mingalarachat-645b7.firebaseapp.com",
-            projectId: "mingalarachat-645b7",
-            storageBucket: "mingalarachat-645b7.firebasestorage.app",
-            messagingSenderId: "948228742024",
-            appId: "1:948228742024:web:de9fc1a255f0d63354b83d",
-            measurementId: "G-1S0P5PRRKW"
-        };
+            if (state === 'attend') {
+                // Slide pill to left
+                indicator.style.transform = 'translateX(0%)';
+                indicator.classList.remove('bg-kbz');
+                indicator.classList.add('bg-burgundy');
 
-        // Supports injected environment config OR your pasted GitHub Pages config
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-            ? JSON.parse(__firebase_config)
-            : DEFAULT_FIREBASE_CONFIG;
+                btnAttend.classList.replace('text-burgundy', 'text-white');
+                btnDecline.classList.replace('text-white', 'text-burgundy');
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mingalar-chat-app';
-
-        // Check if placeholder config is still present
-        const isConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
-        if (!isConfigured) {
-            document.getElementById('config-warning').classList.remove('hidden');
-        }
-
-        // Initialize Firebase Services
-        let app, auth, db;
-        try {
-            app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
-        } catch (error) {
-            console.error("Firebase Initialization Error:", error);
-        }
-
-        // Application State
-        let currentUser = null;
-        let allUsers = [];
-        let selectedPartner = null;
-        let unsubscribeUsers = null;
-        let unsubscribeMessages = null;
-        let isSignUpMode = false;
-
-        // DOM Elements
-        const authScreen = document.getElementById('auth-screen');
-        const chatDashboard = document.getElementById('chat-dashboard');
-        const tabLogin = document.getElementById('tab-login');
-        const tabSignup = document.getElementById('tab-signup');
-        const nameFieldWrapper = document.getElementById('name-field-wrapper');
-        const authSubmitBtn = document.getElementById('auth-submit-btn');
-        const authForm = document.getElementById('auth-form');
-        const googleSignInBtn = document.getElementById('google-signin-btn');
-        const logoutBtn = document.getElementById('logout-btn');
-
-        const usersListEl = document.getElementById('users-list');
-        const usersCountBadge = document.getElementById('users-count-badge');
-        const searchUsersInput = document.getElementById('search-users-input');
-
-        const contactsSidebar = document.getElementById('contacts-sidebar');
-        const chatMainArea = document.getElementById('chat-main-area');
-        const noChatSelected = document.getElementById('no-chat-selected');
-        const activeChatContainer = document.getElementById('active-chat-container');
-        const mobileBackBtn = document.getElementById('mobile-back-btn');
-
-        const messagesFeed = document.getElementById('messages-feed');
-        const messageForm = document.getElementById('message-form');
-        const messageInput = document.getElementById('message-input');
-
-        // Custom Toast Notification Helper
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = {
-                error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
-                success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
-                info: 'bg-slate-900/95 border-indigo-500/40 text-slate-200'
-            };
-            toast.className = `pointer-events-auto p-3.5 rounded-2xl border backdrop-blur-xl shadow-xl text-xs sm:text-sm transition-all duration-300 ${colors[type] || colors.info}`;
-            toast.textContent = message;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 4000);
-        }
-
-        // Generate Avatar URL fallback from user name
-        function getAvatarUrl(user) {
-            if (user.photoURL) return user.photoURL;
-            const initial = (user.displayName || user.email || 'U').charAt(0).toUpperCase();
-            return `https://placehold.co/80x80/4f46e5/ffffff?text=${encodeURIComponent(initial)}`;
-        }
-
-        // Deterministic 1-on-1 Room ID for two users (sorted UIDs)
-        function getChatRoomId(uid1, uid2) {
-            return [uid1, uid2].sort().join('_');
-        }
-
-        // Toggle Login vs Sign Up Form
-        tabLogin.addEventListener('click', () => {
-            isSignUpMode = false;
-            tabLogin.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition-all";
-            tabSignup.className = "py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all";
-            nameFieldWrapper.classList.add('hidden');
-            authSubmitBtn.textContent = "Log In ဝင်မည်";
-        });
-
-        tabSignup.addEventListener('click', () => {
-            isSignUpMode = true;
-            tabSignup.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition-all";
-            tabLogin.className = "py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all";
-            nameFieldWrapper.classList.remove('hidden');
-            authSubmitBtn.textContent = "အကောင့်အသစ် ဖွင့်မည် (Sign Up)";
-        });
-
-        // Google Account Sign-In Handler
-        googleSignInBtn.addEventListener('click', async () => {
-            if (!isConfigured) {
-                showToast("Firebase Config အရင်ထည့်သွင်းပေးပါ။", "error");
-                return;
-            }
-            try {
-                const provider = new GoogleAuthProvider();
-                await signInWithPopup(auth, provider);
-                showToast("Google အကောင့်ဖြင့် အောင်မြင်စွာ ဝင်ရောက်ပြီးပါပြီ!", "success");
-            } catch (error) {
-                console.error("Google Sign-In Error:", error);
-                showToast(`Google Login မအောင်မြင်ပါ: ${error.message}`, "error");
-            }
-        });
-
-        // Email / Password Login & Registration Handler
-        authForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!isConfigured) {
-                showToast("Firebase Config အရင်ထည့်သွင်းပေးပါ။", "error");
-                return;
-            }
-
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const displayName = document.getElementById('auth-name').value.trim();
-
-            authSubmitBtn.disabled = true;
-            authSubmitBtn.classList.add('opacity-60');
-
-            try {
-                if (isSignUpMode) {
-                    const finalName = displayName || email.split('@')[0];
-                    const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    await updateProfile(cred.user, { displayName: finalName });
-                    await syncUserProfileToFirestore(cred.user, finalName);
-                    showToast("အကောင့်အသစ် ဖွင့်လှစ်ပြီးပါပြီ!", "success");
-                } else {
-                    await signInWithEmailAndPassword(auth, email, password);
-                    showToast("ပြန်လည်ကြိုဆိုပါတယ်!", "success");
-                }
-            } catch (error) {
-                console.error("Auth Error:", error);
-                showToast(`အမှားအယွင်းရှိပါသည်: ${error.message}`, "error");
-            } finally {
-                authSubmitBtn.disabled = false;
-                authSubmitBtn.classList.remove('opacity-60');
-            }
-        });
-
-        // Save or update user profile in Firestore public directory
-        async function syncUserProfileToFirestore(user, customName = null) {
-            if (!user) return;
-            const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid);
-            await setDoc(userDocRef, {
-                uid: user.uid,
-                displayName: customName || user.displayName || user.email?.split('@')[0] || 'User',
-                email: user.email || '',
-                photoURL: user.photoURL || '',
-                online: true,
-                lastSeen: serverTimestamp()
-            }, { merge: true });
-        }
-
-        // Sign Out Handler
-        logoutBtn.addEventListener('click', async () => {
-            try {
-                if (currentUser) {
-                    const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUser.uid);
-                    await setDoc(userDocRef, { online: false, lastSeen: serverTimestamp() }, { merge: true });
-                }
-                if (unsubscribeUsers) unsubscribeUsers();
-                if (unsubscribeMessages) unsubscribeMessages();
-                await signOut(auth);
-                selectedPartner = null;
-                showToast("အကောင့်မှ ထွက်လိုက်ပါပြီ။", "info");
-            } catch (error) {
-                console.error("Logout Error:", error);
-                showToast("Logout ပြုလုပ်ရာတွင် အမှားဖြစ်ပွားပါသည်။", "error");
-            }
-        });
-
-        // Monitor Authentication State
-        if (auth) {
-            onAuthStateChanged(auth, async (user) => {
-                if (user) {
-                    currentUser = user;
-                    await syncUserProfileToFirestore(user);
-
-                    // Update UI Header with logged-in user details
-                    document.getElementById('current-user-name').textContent = user.displayName || user.email?.split('@')[0] || 'User';
-                    document.getElementById('current-user-email').textContent = user.email || '';
-                    document.getElementById('current-user-avatar').src = getAvatarUrl(user);
-
-                    // Switch screens
-                    authScreen.classList.add('hidden');
-                    chatDashboard.classList.remove('hidden');
-
-                    // Listen for real-time user directory
-                    subscribeToUsersDirectory();
-                } else {
-                    currentUser = null;
-                    chatDashboard.classList.add('hidden');
-                    authScreen.classList.remove('hidden');
-                }
-            });
-        }
-
-        // Subscribe to Firestore Users Collection (No complex queries per Rule 2)
-        function subscribeToUsersDirectory() {
-            if (!currentUser) return;
-            const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'users');
-
-            unsubscribeUsers = onSnapshot(usersCol, (snapshot) => {
-                const users = [];
-                snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    if (data.uid !== currentUser.uid) {
-                        users.push(data);
-                    }
-                });
-                // Sort alphabetically in JS memory
-                users.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
-                allUsers = users;
-                renderUsersList();
-
-                // Update selected partner status if open
-                if (selectedPartner) {
-                    const updatedPartner = allUsers.find(u => u.uid === selectedPartner.uid);
-                    if (updatedPartner) {
-                        updatePartnerHeader(updatedPartner);
-                    }
-                }
-            }, (error) => {
-                console.error("Users listener error:", error);
-                showToast("Contacts စာရင်း ရယူရာတွင် အမှားဖြစ်နေပါသည်။", "error");
-            });
-        }
-
-        // Render Searchable Users List
-        function renderUsersList() {
-            const queryText = searchUsersInput.value.trim().toLowerCase();
-            const filtered = allUsers.filter(u =>
-                (u.displayName || '').toLowerCase().includes(queryText) ||
-                (u.email || '').toLowerCase().includes(queryText)
-            );
-
-            usersCountBadge.textContent = filtered.length;
-
-            if (filtered.length === 0) {
-                usersListEl.innerHTML = `
-                    <div class="text-center py-10 px-4 text-slate-500 text-xs">
-                        <p class="font-medium text-slate-400">အခြား အသုံးပြုသူ မတွေ့သေးပါ</p>
-                        <p class="mt-1">သူငယ်ချင်းတစ်ဦးကို အကောင့်ဖွင့်ခိုင်းပြီး စတင်စကားပြောပါ။</p>
-                    </div>
-                `;
-                return;
-            }
-
-            usersListEl.innerHTML = '';
-            filtered.forEach((user) => {
-                const isSelected = selectedPartner && selectedPartner.uid === user.uid;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = `w-full p-3 rounded-2xl flex items-center gap-3 text-left transition-all ${
-                    isSelected
-                        ? 'bg-indigo-600/20 border border-indigo-500/40'
-                        : 'hover:bg-slate-900/90 border border-transparent'
-                }`;
-
-                btn.innerHTML = `
-                    <div class="relative shrink-0">
-                        <img src="${getAvatarUrl(user)}" alt="${escapeHtml(user.displayName)}" onerror="this.src='https://placehold.co/80x80/4f46e5/ffffff?text=U'" class="w-11 h-11 rounded-2xl object-cover border border-slate-700/80">
-                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${user.online ? 'bg-emerald-500' : 'bg-slate-500'} border-2 border-slate-950"></span>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="text-sm font-semibold text-white truncate">${escapeHtml(user.displayName || 'User')}</p>
-                            <span class="text-[10px] ${user.online ? 'text-emerald-400' : 'text-slate-500'}">${user.online ? 'Online' : 'Offline'}</span>
-                        </div>
-                        <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHtml(user.email || '')}</p>
-                    </div>
-                `;
-
-                btn.addEventListener('click', () => openChatWithUser(user));
-                usersListEl.appendChild(btn);
-            });
-        }
-
-        searchUsersInput.addEventListener('input', renderUsersList);
-
-        // Update Active Chat Partner Header
-        function updatePartnerHeader(partner) {
-            document.getElementById('partner-name').textContent = partner.displayName || 'User';
-            document.getElementById('partner-avatar').src = getAvatarUrl(partner);
-            const dot = document.getElementById('partner-status-dot');
-            const text = document.getElementById('partner-status-text');
-            if (partner.online) {
-                dot.className = "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900";
-                text.className = "text-[11px] text-emerald-400 truncate";
-                text.textContent = "Online";
+                panelAttend.classList.remove('hidden');
+                panelDecline.classList.add('hidden');
             } else {
-                dot.className = "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-slate-500 border-2 border-slate-900";
-                text.className = "text-[11px] text-slate-400 truncate";
-                text.textContent = "Offline";
+                // Slide pill to right & show KBZPay Scan Photo
+                indicator.style.transform = 'translateX(calc(100% + 0.25rem))';
+                indicator.classList.remove('bg-burgundy');
+                indicator.classList.add('bg-kbz');
+
+                btnDecline.classList.replace('text-burgundy', 'text-white');
+                btnAttend.classList.replace('text-white', 'text-burgundy');
+
+                panelAttend.classList.add('hidden');
+                panelDecline.classList.remove('hidden');
             }
         }
 
-        // Open 1-on-1 Conversation with Selected Contact
-        function openChatWithUser(partner) {
-            selectedPartner = partner;
-            renderUsersList();
-            updatePartnerHeader(partner);
+        function submitAttendForm(e) {
+            e.preventDefault();
+            const name = document.getElementById('guest-name').value.trim();
+            const count = document.getElementById('guest-count').value;
+            const confirmMsg = document.getElementById('attend-confirmed-msg');
+            confirmMsg.innerHTML = `<strong>${name}</strong> (${count} ဦး) တက်ရောက်မည်ဖြစ်ကြောင်း မှတ်သားပြီးပါပြီ။ ကျေးဇူးအထူးတင်ရှိပါသည်!`;
+            confirmMsg.classList.remove('hidden');
+            showToast('တက်ရောက်မှု အတည်ပြုပြီးပါပြီ');
+        }
 
-            // Responsive mobile navigation
-            contactsSidebar.classList.add('hidden', 'md:flex');
-            chatMainArea.classList.remove('hidden');
-            chatMainArea.classList.add('flex');
+        /* =============================================================
+           2. COPY KBZPAY PHONE NUMBER (iFrame-safe execCommand)
+           ============================================================= */
+        function copyKbzNumber() {
+            const phoneText = document.getElementById('kbz-phone').innerText;
+            const tempInput = document.createElement('input');
+            tempInput.value = phoneText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('KBZPay ဖုန်းနံပါတ် ' + phoneText + ' ကို ကူးယူပြီးပါပြီ');
+        }
 
-            noChatSelected.classList.add('hidden');
-            activeChatContainer.classList.remove('hidden');
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
 
-            // Unsubscribe from previous room listener
-            if (unsubscribeMessages) {
-                unsubscribeMessages();
-            }
+        /* =============================================================
+           3. PRE-WEDDING MOTION CAROUSEL LOGIC
+           ============================================================= */
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        const dots = document.querySelectorAll('.slide-dot');
+        let slideInterval;
 
-            const roomId = getChatRoomId(currentUser.uid, partner.uid);
-            const messagesCol = collection(db, 'artifacts', appId, 'public', 'data', `messages_${roomId}`);
+        function goToSlide(index) {
+            slides[currentSlide].classList.remove('opacity-100', 'slide-active');
+            slides[currentSlide].classList.add('opacity-0', 'pointer-events-none');
+            dots[currentSlide].classList.replace('bg-white', 'bg-white/40');
 
-            unsubscribeMessages = onSnapshot(messagesCol, (snapshot) => {
-                const msgs = [];
-                snapshot.forEach((docSnap) => {
-                    msgs.push({ id: docSnap.id, ...docSnap.data() });
-                });
+            currentSlide = (index + slides.length) % slides.length;
 
-                // Sort chronologically by clientTime / createdAt in memory
-                msgs.sort((a, b) => {
-                    const timeA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.clientTime || 0);
-                    const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.clientTime || 0);
-                    return timeA - timeB;
-                });
+            slides[currentSlide].classList.remove('opacity-0', 'pointer-events-none');
+            slides[currentSlide].classList.add('opacity-100', 'slide-active');
+            dots[currentSlide].classList.replace('bg-white/40', 'bg-white');
+        }
 
-                renderMessages(msgs);
-            }, (error) => {
-                console.error("Messages listener error:", error);
-                showToast("မက်ဆေ့ချ်များ ရယူရာတွင် အမှားဖြစ်နေပါသည်။", "error");
+        function changeSlide(step) {
+            goToSlide(currentSlide + step);
+            resetSlideTimer();
+        }
+
+        function resetSlideTimer() {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(() => goToSlide(currentSlide + 1), 6500);
+        }
+
+        /* =============================================================
+           4. INVITATION CARD LIGHTBOX PREVIEW
+           ============================================================= */
+        function openLightbox(src) {
+            const modal = document.getElementById('lightbox-modal');
+            document.getElementById('lightbox-img').src = src;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* =============================================================
+           5. COUNTDOWN TIMER (Set your wedding date here)
+           ============================================================= */
+        const weddingDate = new Date('2027-01-24T09:00:00+06:30').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = Math.max(0, weddingDate - now);
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const mins = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const secs = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('cd-days').innerText = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').innerText = String(hours).padStart(2, '0');
+            document.getElementById('cd-mins').innerText = String(mins).padStart(2, '0');
+            document.getElementById('cd-secs').innerText = String(secs).padStart(2, '0');
+        }
+
+        /* =============================================================
+           6. ROMANTIC FLOATING PETAL & SPARKLE PARTICLES
+           ============================================================= */
+        function initPetals() {
+            const canvas = document.getElementById('petal-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
             });
 
-            messageInput.focus();
-        }
+            const petals = Array.from({ length: 24 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 4 + 2.5,
+                speedY: Math.random() * 0.7 + 0.3,
+                speedX: Math.random() * 0.6 - 0.3,
+                angle: Math.random() * Math.PI * 2,
+                spin: (Math.random() - 0.5) * 0.02,
+                isGold: Math.random() > 0.45
+            }));
 
-        // Mobile Back to Contacts List
-        mobileBackBtn.addEventListener('click', () => {
-            contactsSidebar.classList.remove('hidden');
-            chatMainArea.classList.add('hidden');
-            chatMainArea.classList.remove('flex');
-        });
+            function animatePetals() {
+                ctx.clearRect(0, 0, width, height);
+                petals.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX + Math.sin(p.angle) * 0.3;
+                    p.angle += p.spin;
 
-        // Render Chat Bubbles
-        function renderMessages(messages) {
-            if (messages.length === 0) {
-                messagesFeed.innerHTML = `
-                    <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 text-xs py-10">
-                        <p class="text-slate-400 font-medium">စကားစတင်ပြောဆိုရန် မက်ဆေ့ချ် ပို့လိုက်ပါ 👋</p>
-                    </div>
-                `;
-                return;
-            }
+                    if (p.y > height + 10) {
+                        p.y = -10;
+                        p.x = Math.random() * width;
+                    }
 
-            messagesFeed.innerHTML = messages.map((msg) => {
-                const isMine = msg.senderId === currentUser.uid;
-                const dateObj = msg.createdAt?.toDate ? msg.createdAt.toDate() : new Date(msg.clientTime || Date.now());
-                const timeStr = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-                return `
-                    <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
-                        <div class="max-w-[80%] sm:max-w-[70%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-sm ${
-                            isMine
-                                ? 'bg-gradient-to-tr from-indigo-600 to-purple-600 text-white rounded-br-sm'
-                                : 'bg-slate-800/90 border border-slate-700/60 text-slate-100 rounded-bl-sm'
-                        }">
-                            ${escapeHtml(msg.text)}
-                        </div>
-                        <span class="text-[10px] text-slate-500 mt-1 px-1">${timeStr}</span>
-                    </div>
-                `;
-            }).join('');
-
-            // Auto-scroll to latest message
-            messagesFeed.scrollTop = messagesFeed.scrollHeight;
-        }
-
-        // Send 1-on-1 Message
-        messageForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!currentUser || !selectedPartner) return;
-
-            const text = messageInput.value.trim();
-            if (!text) return;
-
-            messageInput.value = '';
-            const roomId = getChatRoomId(currentUser.uid, selectedPartner.uid);
-            const messagesCol = collection(db, 'artifacts', appId, 'public', 'data', `messages_${roomId}`);
-
-            try {
-                await addDoc(messagesCol, {
-                    text,
-                    senderId: currentUser.uid,
-                    senderName: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
-                    receiverId: selectedPartner.uid,
-                    clientTime: Date.now(),
-                    createdAt: serverTimestamp()
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.r, p.r * 0.6, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = p.isGold
+                        ? 'rgba(197, 155, 72, 0.28)'
+                        : 'rgba(158, 71, 88, 0.20)';
+                    ctx.fill();
+                    ctx.restore();
                 });
-            } catch (error) {
-                console.error("Send message error:", error);
-                showToast("မက်ဆေ့ချ် ပို့မရပါ၊ ထပ်မံကြိုးစားပါ။", "error");
+                requestAnimationFrame(animatePetals);
             }
-        });
-
-        // XSS Protection Helper
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
+            animatePetals();
         }
+
+        /* =============================================================
+           7. OPTIONAL ROMANTIC PIANO ARPEGGIO (Tone.js)
+           ============================================================= */
+        let isMusicPlaying = false;
+        let musicLoop = null;
+        let synth = null;
+
+        async function toggleAmbientMusic() {
+            const label = document.getElementById('music-label');
+            if (!isMusicPlaying) {
+                await Tone.start();
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.4, decay: 0.8, sustain: 0.3, release: 2 }
+                    }).toDestination();
+                    synth.volume.value = -16;
+
+                    const notes = ['C4', 'E4', 'G4', 'B4', 'A4', 'C5', 'G4', 'E4'];
+                    let step = 0;
+                    musicLoop = new Tone.Loop(time => {
+                        synth.triggerAttackRelease(notes[step % notes.length], '2n', time);
+                        step++;
+                    }, '2n');
+                }
+                Tone.Transport.start();
+                musicLoop.start(0);
+                isMusicPlaying = true;
+                label.innerText = 'တေးသံပိတ်ရန်';
+                showToast('မင်္ဂလာတေးသံ ဖွင့်လိုက်ပါပြီ');
+            } else {
+                musicLoop.stop();
+                Tone.Transport.stop();
+                isMusicPlaying = false;
+                label.innerText = 'တေးသံဖွင့်ရန်';
+            }
+        }
+
+        window.onload = function () {
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            resetSlideTimer();
+            initPetals();
+        };
     </script>
 </body>
 </html>
