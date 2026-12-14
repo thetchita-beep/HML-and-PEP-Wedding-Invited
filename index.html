@@ -680,39 +680,27 @@
             animatePetals();
         }
 
-        /* =============================================================
-           7. OPTIONAL ROMANTIC PIANO ARPEGGIO (Tone.js)
+      /* =============================================================
+           7. CUSTOM MP3 BACKGROUND MUSIC
            ============================================================= */
+        const bgMusic = new Audio('./audio/wedding-music.mp3');
+        bgMusic.loop = true;   // သီချင်းဆုံးသွားရင် အစကနေ ပြန်ဆိုနေစေရန်
+        bgMusic.volume = 0.45; // အသံပမာဏ (0.0 မှ 1.0 အတွင်း ညှိနိုင်သည်)
         let isMusicPlaying = false;
-        let musicLoop = null;
-        let synth = null;
 
         async function toggleAmbientMusic() {
             const label = document.getElementById('music-label');
             if (!isMusicPlaying) {
-                await Tone.start();
-                if (!synth) {
-                    synth = new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: 'sine' },
-                        envelope: { attack: 0.4, decay: 0.8, sustain: 0.3, release: 2 }
-                    }).toDestination();
-                    synth.volume.value = -16;
-
-                    const notes = ['C4', 'E4', 'G4', 'B4', 'A4', 'C5', 'G4', 'E4'];
-                    let step = 0;
-                    musicLoop = new Tone.Loop(time => {
-                        synth.triggerAttackRelease(notes[step % notes.length], '2n', time);
-                        step++;
-                    }, '2n');
+                try {
+                    await bgMusic.play();
+                    isMusicPlaying = true;
+                    label.innerText = 'တေးသံပိတ်ရန်';
+                    showToast('မင်္ဂလာတေးသံ ဖွင့်လိုက်ပါပြီ');
+                } catch (err) {
+                    showToast('MP3 ဖိုင်လမ်းကြောင်း (./audio/wedding-music.mp3) ကို စစ်ဆေးပါ');
                 }
-                Tone.Transport.start();
-                musicLoop.start(0);
-                isMusicPlaying = true;
-                label.innerText = 'တေးသံပိတ်ရန်';
-                showToast('မင်္ဂလာတေးသံ ဖွင့်လိုက်ပါပြီ');
             } else {
-                musicLoop.stop();
-                Tone.Transport.stop();
+                bgMusic.pause();
                 isMusicPlaying = false;
                 label.innerText = 'တေးသံဖွင့်ရန်';
             }
