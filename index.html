@@ -97,9 +97,60 @@
         .slide-active .ken-burns-img {
             animation: kenBurns 12s ease-in-out infinite alternate;
         }
+
+        /* Opening Envelope / Seal Transition */
+        #envelope-screen {
+            transition: opacity 0.7s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #envelope-screen.envelope-opened {
+            opacity: 0;
+            transform: scale(1.06) translateY(-24px);
+            pointer-events: none;
+        }
     </style>
 </head>
-<body class="antialiased selection:bg-gold/20 selection:text-burgundy">
+<body class="antialiased selection:bg-gold/20 selection:text-burgundy overflow-hidden">
+
+    <!-- =========================================================
+         0. OPENING ENVELOPE / WAX SEAL SCREEN
+         ========================================================= -->
+    <div id="envelope-screen"
+         class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-gradient-to-b from-[#3A101A] via-[#5A1B2A] to-[#2B0B13] text-ivory">
+        <div class="relative w-full max-w-md bg-ivory text-[#3D2B24] rounded-3xl p-8 sm:p-10 text-center border-2 border-gold/60 shadow-2xl overflow-hidden">
+            <!-- Corner Accents -->
+            <div class="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-gold/60 rounded-tl-lg"></div>
+            <div class="absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-gold/60 rounded-tr-lg"></div>
+            <div class="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-gold/60 rounded-bl-lg"></div>
+            <div class="absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-gold/60 rounded-br-lg"></div>
+
+            <p class="text-[11px] uppercase tracking-[0.28em] text-gold-dark font-semibold">Wedding Envelope</p>
+            <h2 class="text-lg font-bold text-burgundy mt-2">မင်္ဂလာဖိတ်ကြားလွှာ</h2>
+
+            <div class="my-6 space-y-1">
+                <p class="text-2xl font-bold gold-gradient-text">မောင်ထက်မြက်လင်း</p>
+                <p class="font-serif italic text-lg text-gold-dark">&amp;</p>
+                <p class="text-2xl font-bold gold-gradient-text">မပန်းအိဖြိုး</p>
+            </div>
+
+            <p class="text-xs sm:text-sm text-stone-600 mb-7">
+                ၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ (၁၁) ရက် • နံနက် ၉:၀၀ နာရီ
+            </p>
+
+            <!-- Wax Seal Open Button -->
+            <button type="button" onclick="openEnvelope()"
+                class="group relative mx-auto flex flex-col items-center justify-center gap-2 focus:outline-none">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-burgundy-light via-burgundy to-burgundy-dark text-gold-light border-4 border-gold/70 shadow-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-105 group-active:scale-95">
+                    <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <span class="mt-1 inline-flex items-center gap-1.5 bg-cream border border-gold/50 text-burgundy text-xs font-bold px-5 py-2 rounded-full shadow-sm group-hover:bg-gold/15 transition">
+                    <span>✉️</span>
+                    <span>ဖိတ်စာဖွင့်ရန်</span>
+                </span>
+            </button>
+        </div>
+    </div>
 
     <!-- Floating Petal & Sparkle Background Canvas -->
     <canvas id="petal-canvas"></canvas>
@@ -441,6 +492,20 @@
                         <p class="text-[11px] font-bold text-kbz mt-2">Scan with KBZPay App</p>
                     </div>
 
+                    <!-- KBZPay QR Download & Share Actions -->
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" onclick="downloadKbzQr()"
+                            class="inline-flex items-center gap-1.5 bg-kbz hover:bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition active:scale-95">
+                            <span>⬇️</span>
+                            <span>QR သိမ်းရန်</span>
+                        </button>
+                        <button type="button" onclick="shareKbzQr()"
+                            class="inline-flex items-center gap-1.5 bg-white hover:bg-blue-50 text-kbz border border-kbz/40 text-xs font-bold px-4 py-2 rounded-xl transition active:scale-95">
+                            <span>📤</span>
+                            <span>QR မျှဝေရန်</span>
+                        </button>
+                    </div>
+
                     <div class="bg-white rounded-xl p-3.5 border border-kbz/20 max-w-xs mx-auto space-y-1.5">
                         <p class="text-xs text-stone-500">အကောင့်အမည် (Account Name)</p>
                         <p class="text-sm font-bold text-stone-800">Daw Khin Nyu Nyu Than</p>
@@ -459,10 +524,16 @@
 
         <!-- Footer -->
         <footer class="text-center text-xs text-stone-500 pb-6 space-y-2">
-            <button type="button" onclick="copyInviteLink()"
-                class="inline-flex items-center gap-1.5 text-burgundy hover:underline font-semibold">
-                <span>🔗 ဖိတ်စာ Link ပြန်လည်ကူးယူရန်</span>
-            </button>
+            <div class="flex items-center justify-center gap-4">
+                <button type="button" onclick="copyInviteLink()"
+                    class="inline-flex items-center gap-1.5 text-burgundy hover:underline font-semibold">
+                    <span>🔗 ဖိတ်စာ Link ပြန်လည်ကူးယူရန်</span>
+                </button>
+                <button type="button" onclick="openEnvelope()"
+                    class="inline-flex items-center gap-1 text-gold-dark hover:underline font-semibold">
+                    <span>✉️ အဖုံးပြန်ကြည့်ရန်</span>
+                </button>
+            </div>
             <p class="font-serif italic text-base text-burgundy">With Love, Htet Myat Lin &amp; Pan Ei Phyo</p>
             <p>မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံကြပါစေ</p>
         </footer>
@@ -486,6 +557,16 @@
            GOOGLE SHEETS WEB APP URL
            ============================================================= */
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2f2kNxwP_MFc1t2phUUie6RQhW-mYGDUfbm2_JmBwbAOM4ci1S64NSLNCILz3MnsTqw/exec";
+
+        /* =============================================================
+           -1. OPENING ENVELOPE / SEAL SCREEN LOGIC
+           ============================================================= */
+        function openEnvelope() {
+            const screen = document.getElementById('envelope-screen');
+            if (!screen) return;
+            screen.classList.add('envelope-opened');
+            document.body.classList.remove('overflow-hidden');
+        }
 
         /* =============================================================
            0. QUICK SHARE LINK LOGIC
@@ -619,8 +700,57 @@
         }
 
         /* =============================================================
-           2. COPY KBZPAY PHONE NUMBER
+           2. KBZPAY QR DOWNLOAD, SHARE & COPY
            ============================================================= */
+        async function downloadKbzQr() {
+            const img = document.getElementById('kbz-qr-img');
+            const src = img ? img.src : './images/kbzpay-qr.jpg';
+            try {
+                const res = await fetch(src);
+                const blob = await res.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = 'kbzpay-qr.jpg';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(blobUrl);
+                showToast('KBZPay QR ပုံကို သိမ်းဆည်းပြီးပါပြီ');
+            } catch (err) {
+                const a = document.createElement('a');
+                a.href = src;
+                a.download = 'kbzpay-qr.jpg';
+                a.target = '_blank';
+                a.click();
+                showToast('QR ပုံကို ဖွင့်/သိမ်းဆည်းရန် ကြိုးစားနေပါသည်');
+            }
+        }
+
+        async function shareKbzQr() {
+            const img = document.getElementById('kbz-qr-img');
+            const phone = document.getElementById('kbz-phone').innerText;
+            const shareText = `KBZPay - Daw Khin Nyu Nyu Than (${phone})`;
+            try {
+                if (navigator.share && img && img.src) {
+                    const res = await fetch(img.src);
+                    const blob = await res.blob();
+                    const file = new File([blob], 'kbzpay-qr.jpg', { type: blob.type || 'image/jpeg' });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({ title: 'KBZPay QR', text: shareText, files: [file] });
+                        showToast('KBZPay QR ကို မျှဝေပြီးပါပြီ');
+                        return;
+                    }
+                    await navigator.share({ title: 'KBZPay QR', text: shareText, url: window.location.href });
+                    showToast('KBZPay အချက်အလက်ကို မျှဝေပြီးပါပြီ');
+                    return;
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
+            copyKbzNumber();
+        }
+
         function copyKbzNumber() {
             const phoneText = document.getElementById('kbz-phone').innerText;
             fallbackCopyText(phoneText, 'KBZPay ဖုန်းနံပါတ် ' + phoneText + ' ကို ကူးယူပြီးပါပြီ');
