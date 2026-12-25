@@ -1,17 +1,38 @@
+
+
+
+
+Hein Zay
+
+
+index
+
+Export
+
 <!DOCTYPE html>
 <html lang="my" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>မင်္ဂလာဖိတ်စာ | Wedding Invitation</title>
+    <title>မင်္ဂလာဖိတ်စာ | မောင်ထက်မြက်လင်း &amp; မပန်းအိဖြိုး</title>
+
+    <!-- 7. Open Graph / Link Card Preview Meta Tags (Viber, Messenger, Telegram, Facebook) -->
+    <meta name="description" content="မောင်ထက်မြက်လင်း နှင့် မပန်းအိဖြိုး တို့၏ မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ — ၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ (၁၁) ရက်၊ ကြာသပတေးနေ့ (နံနက် ၉:၀၀ နာရီ)">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="မင်္ဂလာဖိတ်စာ | မောင်ထက်မြက်လင်း &amp; မပန်းအိဖြိုး">
+    <meta property="og:description" content="၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ (၁၁) ရက်၊ ကြာသပတေးနေ့ (နံနက် ၉:၀၀ နာရီ မှ ၁၁:၃၀ နာရီ) • Htoo Tint Mobile (Ballroom 1)">
+    <meta property="og:image" content="./images/invitation-card.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="မင်္ဂလာဖိတ်စာ | မောင်ထက်မြက်လင်း &amp; မပန်းအိဖြိုး">
+    <meta name="twitter:description" content="ကျွန်ုပ်တို့၏ မင်္ဂလာအခမ်းအနားသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာဖြင့် ဖိတ်ကြားအပ်ပါသည်။">
+    <meta name="twitter:image" content="./images/invitation-card.jpg">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Padauk for crisp Myanmar typography & Cormorant Garamond / Inter for English -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
-    <!-- Tone.js for gentle ambient chime (no external audio file dependency) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
     <script>
         tailwind.config = {
@@ -90,6 +111,16 @@
             z-index: 10;
         }
 
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+
         .switch-pill-bg {
             transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.35s ease;
         }
@@ -107,17 +138,46 @@
             transform: scale(1.06) translateY(-24px);
             pointer-events: none;
         }
+
+        /* 1. Music Equalizer Wave Animation */
+        .eq-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 14px;
+            width: 16px;
+        }
+        .eq-bar {
+            width: 3px;
+            height: 4px;
+            border-radius: 999px;
+            background-color: #9A742A;
+            transition: height 0.2s ease;
+        }
+        .music-playing .eq-bar:nth-child(1) {
+            animation: eqWave 0.75s ease-in-out infinite;
+        }
+        .music-playing .eq-bar:nth-child(2) {
+            animation: eqWave 0.55s ease-in-out 0.15s infinite;
+        }
+        .music-playing .eq-bar:nth-child(3) {
+            animation: eqWave 0.85s ease-in-out 0.3s infinite;
+        }
+        .music-playing .eq-bar:nth-child(4) {
+            animation: eqWave 0.65s ease-in-out 0.1s infinite;
+        }
+        @keyframes eqWave {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-gold/20 selection:text-burgundy overflow-hidden">
 
-    <!-- =========================================================
-         0. OPENING ENVELOPE / WAX SEAL SCREEN
-         ========================================================= -->
+    <!-- 0. OPENING ENVELOPE / WAX SEAL SCREEN -->
     <div id="envelope-screen"
          class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-gradient-to-b from-[#3A101A] via-[#5A1B2A] to-[#2B0B13] text-ivory">
         <div class="relative w-full max-w-md bg-ivory text-[#3D2B24] rounded-3xl p-8 sm:p-10 text-center border-2 border-gold/60 shadow-2xl overflow-hidden">
-            <!-- Corner Accents -->
             <div class="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-gold/60 rounded-tl-lg"></div>
             <div class="absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-gold/60 rounded-tr-lg"></div>
             <div class="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-gold/60 rounded-bl-lg"></div>
@@ -136,7 +196,6 @@
                 ၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ (၁၁) ရက် • နံနက် ၉:၀၀ နာရီ
             </p>
 
-            <!-- Wax Seal Open Button -->
             <button type="button" onclick="openEnvelope()"
                 class="group relative mx-auto flex flex-col items-center justify-center gap-2 focus:outline-none">
                 <div class="w-20 h-20 rounded-full bg-gradient-to-br from-burgundy-light via-burgundy to-burgundy-dark text-gold-light border-4 border-gold/70 shadow-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-105 group-active:scale-95">
@@ -152,20 +211,21 @@
         </div>
     </div>
 
-    <!-- Floating Petal & Sparkle Background Canvas -->
+    <!-- Floating Petal Background Canvas -->
     <canvas id="petal-canvas"></canvas>
+    <!-- 2. Confetti / Heart Burst Canvas -->
+    <canvas id="confetti-canvas"></canvas>
 
-    <!-- Floating Ambient Music Toggle Button -->
+    <!-- 1. Floating Music Toggle Button with Equalizer Wave -->
     <button id="music-toggle" onclick="toggleAmbientMusic()" aria-label="Toggle Music"
-        class="fixed bottom-5 right-5 z-40 flex items-center gap-2 bg-white/90 backdrop-blur-md border border-gold/40 text-burgundy px-3.5 py-2.5 rounded-full shadow-lg hover:scale-105 active:scale-95 transition-all">
-        <span id="music-icon" class="text-gold-dark">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M9 18V5l12-2v13"></path>
-                <circle cx="6" cy="18" r="3"></circle>
-                <circle cx="18" cy="16" r="3"></circle>
-            </svg>
+        class="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 bg-white/95 backdrop-blur-md border border-gold/50 text-burgundy px-4 py-2.5 rounded-full shadow-lg hover:scale-105 active:scale-95 transition-all">
+        <span id="music-eq" class="eq-bars" aria-hidden="true">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
         </span>
-        <span id="music-label" class="text-xs font-medium">တေးသံဖွင့်ရန်</span>
+        <span id="music-label" class="text-xs font-bold">တေးသံဖွင့်ရန်</span>
     </button>
 
     <!-- Toast Notification Box -->
@@ -213,10 +273,25 @@
                 ကျွန်ုပ်တို့၏ မင်္ဂလာအခမ်းအနားသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာဖြင့် ဖိတ်ကြားအပ်ပါသည်။
             </p>
 
-            <div class="mt-6 inline-block bg-cream border border-gold/40 rounded-2xl px-6 py-3">
+            <!-- Save The Date + 3. Add to Calendar Buttons -->
+            <div class="mt-6 inline-block bg-cream border border-gold/40 rounded-2xl px-6 py-4 space-y-2">
                 <p class="text-xs text-gold-dark uppercase tracking-wider font-semibold">Save The Date</p>
-                <p class="text-base sm:text-lg font-bold text-burgundy mt-0.5">၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ (၁၁) ရက်၊ ကြာသပတေးနေ့</p>
-                <p class="text-xs sm:text-sm text-stone-600 mt-0.5">နံနက် ၉:၀၀ နာရီ မှ ၁၁:၃၀ နာရီ အထိ</p>
+                <p class="text-base sm:text-lg font-bold text-burgundy">၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ (၁၁) ရက်၊ ကြာသပတေးနေ့</p>
+                <p class="text-xs sm:text-sm text-stone-600">နံနက် ၉:၀၀ နာရီ မှ ၁၁:၃၀ နာရီ အထိ</p>
+
+                <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
+                    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=%E1%80%99%E1%80%84%E1%80%BA%E1%80%B9%E1%80%82%E1%80%9C%E1%80%AC%E1%80%A7%E1%80%8A%E1%80%B7%E1%80%BA%E1%80%81%E1%80%B6%E1%80%95%E1%80%BD%E1%80%B2%20(%E1%80%99%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%91%E1%80%80%E1%80%BA%E1%80%99%E1%80%BC%E1%80%80%E1%80%BA%E1%80%9C%E1%80%84%E1%80%BA%E1%80%B8%20%26%20%E1%80%99%E1%80%95%E1%80%94%E1%80%BA%E1%80%B8%E1%80%A1%E1%80%AD%E1%80%96%E1%80%BC%E1%80%AD%E1%80%AF%E1%80%B8)&dates=20270211T023000Z/20270211T050000Z&details=%E1%80%99%E1%80%84%E1%80%BA%E1%80%B9%E1%80%82%E1%80%9C%E1%80%AC%E1%80%A1%E1%80%81%E1%80%99%E1%80%BA%E1%80%B8%E1%80%A1%E1%80%94%E1%80%AC%E1%80%B8%E1%80%9E%E1%80%AD%E1%80%AF%E1%80%B7%20%E1%80%80%E1%80%BC%E1%80%BD%E1%80%9B%E1%80%B1%E1%80%AC%E1%80%80%E1%80%BA%E1%80%81%E1%80%BB%E1%80%AE%E1%80%B8%E1%80%99%E1%80%BC%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%E1%80%95%E1%80%B1%E1%80%B8%E1%80%95%E1%80%AB%E1%80%9B%E1%80%94%E1%80%BA%20%E1%80%96%E1%80%AD%E1%80%90%E1%80%BA%E1%80%80%E1%80%BC%E1%80%AC%E1%80%B8%E1%80%A1%E1%80%95%E1%80%BA%E1%80%95%E1%80%AB%E1%80%9E%E1%80%8A%E1%80%BA%E1%81%8B&location=Htoo%20Tint%20Mobile%20(Ballroom%201),%20%E1%80%A1%E1%80%84%E1%80%BA%E1%80%95%E1%80%84%E1%80%BA%E1%80%9C%E1%80%99%E1%80%BA%E1%80%B8"
+                       target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-sm transition active:scale-95">
+                        <span>📅</span>
+                        <span>Google Calendar</span>
+                    </a>
+                    <button type="button" onclick="downloadIcsCalendar()"
+                        class="inline-flex items-center gap-1.5 bg-white hover:bg-gold/15 text-burgundy border border-gold/50 text-xs font-bold px-3.5 py-2 rounded-full transition active:scale-95">
+                        <span>⬇️</span>
+                        <span>.ics သိမ်းရန်</span>
+                    </button>
+                </div>
             </div>
 
             <div id="countdown" class="grid grid-cols-4 gap-2 sm:gap-3 mt-6 max-w-sm mx-auto">
@@ -262,6 +337,44 @@
                 </a>
             </div>
         </header>
+
+        <!-- 5. EVENT TIMELINE (မင်္ဂလာအစီအစဉ်) -->
+        <section class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 gold-frame">
+            <div class="text-center mb-6">
+                <span class="text-xs uppercase tracking-widest text-gold-dark font-semibold">Event Schedule</span>
+                <h3 class="text-xl font-bold text-burgundy mt-1">မင်္ဂလာအခမ်းအနား အစီအစဉ်</h3>
+            </div>
+
+            <div class="relative border-l-2 border-gold/40 ml-4 sm:ml-6 space-y-6 pl-6">
+                <div class="relative">
+                    <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-burgundy border-4 border-cream shadow-sm"></span>
+                    <p class="text-xs font-bold text-gold-dark">နံနက် ၉:၀၀ နာရီ</p>
+                    <h4 class="text-sm sm:text-base font-bold text-burgundy mt-0.5">ဧည့်သည်တော်များ ကြိုဆိုခြင်း &amp; ဓာတ်ပုံရိုက်ခြင်း</h4>
+                    <p class="text-xs text-stone-600 mt-0.5">မင်္ဂလာခန်းမတွင် ဧည့်သည်တော်များအား နွေးထွေးစွာ ကြိုဆိုပါမည်။</p>
+                </div>
+
+                <div class="relative">
+                    <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-gold border-4 border-cream shadow-sm"></span>
+                    <p class="text-xs font-bold text-gold-dark">နံနက် ၉:၃၀ နာရီ</p>
+                    <h4 class="text-sm sm:text-base font-bold text-burgundy mt-0.5">မင်္ဂလာအခမ်းအနား စတင်ခြင်း</h4>
+                    <p class="text-xs text-stone-600 mt-0.5">မင်္ဂလာမောင်နှံမှ ဧည့်သည်တော်များအား နှုတ်ခွန်းဆက်သခြင်းနှင့် အမှတ်တရ ဆုတောင်းစကားများ။</p>
+                </div>
+
+                <div class="relative">
+                    <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-burgundy border-4 border-cream shadow-sm"></span>
+                    <p class="text-xs font-bold text-gold-dark">နံနက် ၁၀:၀၀ နာရီ</p>
+                    <h4 class="text-sm sm:text-base font-bold text-burgundy mt-0.5">မင်္ဂလာဧည့်ခံကျွေးမွေးခြင်း</h4>
+                    <p class="text-xs text-stone-600 mt-0.5">ကြွရောက်လာသော ဧည့်သည်တော်များအား မင်္ဂလာအစားအသောက်များဖြင့် ဧည့်ခံပါမည်။</p>
+                </div>
+
+                <div class="relative">
+                    <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-gold border-4 border-cream shadow-sm"></span>
+                    <p class="text-xs font-bold text-gold-dark">နံနက် ၁၁:၃၀ နာရီ</p>
+                    <h4 class="text-sm sm:text-base font-bold text-burgundy mt-0.5">အခမ်းအနား ပြီးမြောက်ခြင်း</h4>
+                    <p class="text-xs text-stone-600 mt-0.5">အမှတ်တရ ဓာတ်ပုံရိုက်ကူးပြီး မင်္ဂလာအခမ်းအနားကို အောင်မြင်စွာ ရုပ်သိမ်းပါမည်။</p>
+                </div>
+            </div>
+        </section>
 
         <!-- 2. WEDDING INVITATION CARD PHOTO -->
         <section class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 gold-frame">
@@ -354,7 +467,7 @@
             </div>
         </section>
 
-        <!-- 4. SHORT WEDDING VIDEO SECTION -->
+        <!-- 4. SHORT WEDDING VIDEO SECTION (Auto-pauses background music when played) -->
         <section class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 gold-frame">
             <div class="text-center mb-5">
                 <span class="text-xs uppercase tracking-widest text-gold-dark font-semibold">Pre-Wedding Film</span>
@@ -374,7 +487,7 @@
                 </video>
             </div>
             <p class="text-center text-xs text-stone-500 mt-3">
-                ဗီဒီယိုကြည့်ရှုရန် Play ခလုတ်ကို နှိပ်ပါ
+                ဗီဒီယိုဖွင့်ချိန်တွင် နောက်ခံတေးသံကို အလိုအလျောက် ခေတ္တပိတ်ပေးပါမည်
             </p>
         </section>
 
@@ -428,7 +541,6 @@
 
                     <hr class="border-gold/20">
 
-                    <!-- Quick Guest Confirmation Form -> Google Sheets -->
                     <form id="rsvp-form" onsubmit="submitAttendForm(event)" class="space-y-3">
                         <div>
                             <label class="block text-xs font-semibold text-stone-600 mb-1">ဧည့်သည်တော် အမည်</label>
@@ -492,7 +604,6 @@
                         <p class="text-[11px] font-bold text-kbz mt-2">Scan with KBZPay App</p>
                     </div>
 
-                    <!-- KBZPay QR Download & Share Actions -->
                     <div class="flex flex-wrap items-center justify-center gap-2">
                         <button type="button" onclick="downloadKbzQr()"
                             class="inline-flex items-center gap-1.5 bg-kbz hover:bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition active:scale-95">
@@ -519,6 +630,19 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- 4. GUESTBOOK / BLESSING WALL -->
+        <section class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 gold-frame space-y-5">
+            <div class="text-center">
+                <span class="text-xs uppercase tracking-widest text-gold-dark font-semibold">Blessing Wall</span>
+                <h3 class="text-xl font-bold text-burgundy mt-1">ဧည့်သည်တော်များ၏ မင်္ဂလာဆုတောင်းစကားများ</h3>
+                <p class="text-xs text-stone-500 mt-1">RSVP Form တွင် ဆုတောင်းစကားရေးခဲ့ပါက ဤနေရာတွင် အလိုအလျောက် ပေါ်လာပါမည်</p>
+            </div>
+
+            <div id="blessing-wall" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                <!-- Default sample blessings + newly submitted ones appear on top -->
             </div>
         </section>
 
@@ -623,6 +747,165 @@
         }
 
         /* =============================================================
+           3. ADD TO CALENDAR (.ics DOWNLOAD)
+           ============================================================= */
+        function downloadIcsCalendar() {
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Wedding Invitation//Myanmar//EN',
+                'CALSCALE:GREGORIAN',
+                'BEGIN:VEVENT',
+                'UID:htet-pan-wedding-20270211@wedding',
+                'DTSTAMP:20261225T000000Z',
+                'DTSTART:20270211T023000Z',
+                'DTEND:20270211T050000Z',
+                'SUMMARY:မင်္ဂလာဧည့်ခံပွဲ - မောင်ထက်မြက်လင်း & မပန်းအိဖြိုး',
+                'DESCRIPTION:ကျွန်ုပ်တို့၏ မင်္ဂလာအခမ်းအနားသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာဖြင့် ဖိတ်ကြားအပ်ပါသည်။',
+                'LOCATION:Htoo Tint Mobile (Ballroom 1), အင်ပင်လမ်း၊ အင်ပင်မြို့။',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'wedding-htet-pan-2027.ics';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Calendar (.ics) ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
+        }
+
+        /* =============================================================
+           2. CONFETTI / HEART BURST ANIMATION ON RSVP
+           ============================================================= */
+        function launchConfettiBurst() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#C59B48', '#E5C98B', '#722637', '#9E4758', '#F43F5E', '#FFFFFF'];
+            const particles = Array.from({ length: 80 }, () => ({
+                x: canvas.width / 2,
+                y: canvas.height / 2 + 40,
+                vx: (Math.random() - 0.5) * 14,
+                vy: (Math.random() - 0.85) * 14,
+                size: Math.random() * 7 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rotation: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.2,
+                gravity: 0.28,
+                alpha: 1,
+                isHeart: Math.random() > 0.55
+            }));
+
+            let frame = 0;
+            function drawHeart(x, y, size) {
+                ctx.beginPath();
+                ctx.moveTo(x, y + size / 4);
+                ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + size / 4);
+                ctx.bezierCurveTo(x - size / 2, y + size / 2, x, y + size * 0.78, x, y + size);
+                ctx.bezierCurveTo(x, y + size * 0.78, x + size / 2, y + size / 2, x + size / 2, y + size / 4);
+                ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + size / 4);
+                ctx.fill();
+            }
+
+            function tick() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.rotation += p.rotSpeed;
+                    p.alpha = Math.max(0, 1 - frame / 110);
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    if (p.isHeart) {
+                        drawHeart(0, -p.size / 2, p.size * 1.3);
+                    } else {
+                        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.6);
+                    }
+                    ctx.restore();
+                });
+
+                frame++;
+                if (frame < 115) {
+                    requestAnimationFrame(tick);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            tick();
+        }
+
+        /* =============================================================
+           4. GUESTBOOK / BLESSING WALL (localStorage + instant render)
+           ============================================================= */
+        const defaultBlessings = [
+            {
+                name: 'ကိုကျော်မင်း & မသီတာ',
+                note: 'ရာသက်ပန် ပျော်ရွှင်ချမ်းမြေ့ပြီး ချစ်ခြင်းမေတ္တာများ ထာဝရတည်တံ့ပါစေ။',
+                time: 'မင်္ဂလာဆုတောင်း'
+            },
+            {
+                name: 'မဆုမြတ်နိုး',
+                note: 'မင်္ဂလာပွဲနေ့မှာ ပျော်ရွှင်စွာ ဆုံတွေ့ကြမယ်နော်။ ဂုဏ်ယူပါတယ်!',
+                time: 'မင်္ဂလာဆုတောင်း'
+            }
+        ];
+
+        function getSavedBlessings() {
+            try {
+                const raw = localStorage.getItem('wedding_blessings_v1');
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return [];
+        }
+
+        function saveBlessing(name, note) {
+            if (!note) return;
+            const list = getSavedBlessings();
+            list.unshift({
+                name,
+                note,
+                time: new Date().toLocaleDateString('en-GB')
+            });
+            try {
+                localStorage.setItem('wedding_blessings_v1', JSON.stringify(list.slice(0, 30)));
+            } catch (e) {}
+            renderBlessings();
+        }
+
+        function renderBlessings() {
+            const container = document.getElementById('blessing-wall');
+            if (!container) return;
+            const all = [...getSavedBlessings(), ...defaultBlessings];
+            container.innerHTML = all.map(item => `
+                <div class="bg-ivory border border-gold/30 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="font-bold text-sm text-burgundy">💐 ${escapeHtml(item.name)}</span>
+                        <span class="text-[11px] text-stone-400">${escapeHtml(item.time || '')}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${escapeHtml(item.note)}</p>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        /* =============================================================
            1. RSVP TOGGLE SWITCH LOGIC
            ============================================================= */
         function setRsvpState(state) {
@@ -671,11 +954,6 @@
                 note: noteInput.value.trim()
             };
 
-            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT_URL_HERE")) {
-                showToast('GOOGLE_SCRIPT_URL ကို အရင်ထည့်ပေးပါ');
-                return;
-            }
-
             submitBtn.disabled = true;
             submitBtn.innerText = 'ပေးပို့နေပါသည်...';
 
@@ -687,9 +965,13 @@
                     body: JSON.stringify(payload)
                 });
 
-                confirmMsg.innerHTML = `<strong>${payload.name}</strong> (${payload.guests} ဦး) တက်ရောက်မည်ဖြစ်ကြောင်း Google Sheet ထဲ မှတ်သားပြီးပါပြီ။ ကျေးဇူးအထူးတင်ရှိပါသည်!`;
+                confirmMsg.innerHTML = `<strong>${escapeHtml(payload.name)}</strong> (${escapeHtml(payload.guests)} ဦး) တက်ရောက်မည်ဖြစ်ကြောင်း Google Sheet ထဲ မှတ်သားပြီးပါပြီ။ ကျေးဇူးအထူးတင်ရှိပါသည်!`;
                 confirmMsg.classList.remove('hidden');
                 showToast('တက်ရောက်မှု အတည်ပြုပြီးပါပြီ');
+                launchConfettiBurst();
+                if (payload.note) {
+                    saveBlessing(payload.name, payload.note);
+                }
                 document.getElementById('rsvp-form').reset();
             } catch (err) {
                 showToast('ပေးပို့ရာတွင် အခက်အခဲရှိပါသည်၊ ထပ်မံကြိုးစားကြည့်ပါ');
@@ -834,7 +1116,7 @@
         }
 
         /* =============================================================
-           6. ROMANTIC FLOATING PETAL & SPARKLE PARTICLES
+           6. ROMANTIC FLOATING PETAL PARTICLES
            ============================================================= */
         function initPetals() {
             const canvas = document.getElementById('petal-canvas');
@@ -887,20 +1169,31 @@
         }
 
         /* =============================================================
-           7. CUSTOM MP3 BACKGROUND MUSIC
+           7. CUSTOM MP3 BACKGROUND MUSIC + EQUALIZER + VIDEO AUTO-PAUSE
            ============================================================= */
         const bgMusic = new Audio('./audio/wedding-music.mp3');
         bgMusic.loop = true;
         bgMusic.volume = 0.45;
         let isMusicPlaying = false;
 
-        async function toggleAmbientMusic() {
+        function setMusicUi(playing) {
+            const btn = document.getElementById('music-toggle');
             const label = document.getElementById('music-label');
+            if (playing) {
+                btn.classList.add('music-playing');
+                label.innerText = 'တေးသံပိတ်ရန်';
+            } else {
+                btn.classList.remove('music-playing');
+                label.innerText = 'တေးသံဖွင့်ရန်';
+            }
+        }
+
+        async function toggleAmbientMusic() {
             if (!isMusicPlaying) {
                 try {
                     await bgMusic.play();
                     isMusicPlaying = true;
-                    label.innerText = 'တေးသံပိတ်ရန်';
+                    setMusicUi(true);
                     showToast('မင်္ဂလာတေးသံ ဖွင့်လိုက်ပါပြီ');
                 } catch (err) {
                     showToast('MP3 ဖိုင်လမ်းကြောင်း (./audio/wedding-music.mp3) ကို စစ်ဆေးပါ');
@@ -908,12 +1201,28 @@
             } else {
                 bgMusic.pause();
                 isMusicPlaying = false;
-                label.innerText = 'တေးသံဖွင့်ရန်';
+                setMusicUi(false);
             }
+        }
+
+        // 6. Auto-Pause background music when Pre-Wedding video plays
+        function initVideoMusicSync() {
+            const video = document.getElementById('wedding-video');
+            if (!video) return;
+            video.addEventListener('play', () => {
+                if (isMusicPlaying) {
+                    bgMusic.pause();
+                    isMusicPlaying = false;
+                    setMusicUi(false);
+                    showToast('ဗီဒီယိုဖွင့်နေ၍ နောက်ခံတေးသံ ခေတ္တပိတ်ထားပါသည်');
+                }
+            });
         }
 
         window.onload = function () {
             initShareLinks();
+            renderBlessings();
+            initVideoMusicSync();
             updateCountdown();
             setInterval(updateCountdown, 1000);
             resetSlideTimer();
@@ -922,4 +1231,3 @@
     </script>
 </body>
 </html>
-```[cite: 3]
