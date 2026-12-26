@@ -1,5 +1,14 @@
 
 
+
+
+Hein Zay
+
+
+index-v3
+
+Export
+
 <!DOCTYPE html>
 <html lang="my" class="scroll-smooth">
 <head>
@@ -161,14 +170,55 @@
             0%, 100% { height: 4px; }
             50% { height: 14px; }
         }
+
+        /* Floating Hearts Animation on Envelope Screen */
+        .envelope-heart {
+            position: absolute;
+            bottom: -30px;
+            color: rgba(229, 201, 139, 0.72);
+            pointer-events: none;
+            user-select: none;
+            animation: floatHeartUp linear infinite;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+        }
+        @keyframes floatHeartUp {
+            0% {
+                transform: translateY(0) translateX(0) scale(0.75) rotate(-8deg);
+                opacity: 0;
+            }
+            12% {
+                opacity: 0.9;
+            }
+            50% {
+                transform: translateY(-50vh) translateX(18px) scale(1.05) rotate(8deg);
+                opacity: 0.8;
+            }
+            88% {
+                opacity: 0.55;
+            }
+            100% {
+                transform: translateY(-112vh) translateX(-14px) scale(1.15) rotate(-6deg);
+                opacity: 0;
+            }
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-gold/20 selection:text-burgundy overflow-hidden">
 
     <!-- 0. OPENING ENVELOPE / WAX SEAL SCREEN -->
     <div id="envelope-screen"
-         class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-gradient-to-b from-[#3A101A] via-[#5A1B2A] to-[#2B0B13] text-ivory">
-        <div class="relative w-full max-w-md bg-ivory text-[#3D2B24] rounded-3xl p-8 sm:p-10 text-center border-2 border-gold/60 shadow-2xl overflow-hidden">
+         class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#2B0B13] text-ivory overflow-hidden">
+        <!-- Background Image for Envelope / Seal Screen (replace ./images/envelope-bg.jpg with your own photo) -->
+        <img src="./images/envelope-bg.jpg"
+             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80';"
+             alt="Wedding Envelope Background"
+             class="absolute inset-0 w-full h-full object-cover object-center scale-105 opacity-45 pointer-events-none">
+        <!-- Gradient Overlay so text & seal stand out clearly -->
+        <div class="absolute inset-0 bg-gradient-to-b from-[#3A101A]/75 via-[#5A1B2A]/65 to-[#2B0B13]/85 pointer-events-none"></div>
+        <!-- Floating Hearts Container -->
+        <div id="envelope-hearts" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+        <div class="relative z-10 w-full max-w-md bg-ivory text-[#3D2B24] rounded-3xl p-8 sm:p-10 text-center border-2 border-gold/60 shadow-2xl overflow-hidden">
             <div class="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-gold/60 rounded-tl-lg"></div>
             <div class="absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-gold/60 rounded-tr-lg"></div>
             <div class="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-gold/60 rounded-bl-lg"></div>
@@ -724,39 +774,6 @@
         }
 
         /* =============================================================
-           3. ADD TO CALENDAR (.ics DOWNLOAD)
-           ============================================================= */
-        function downloadIcsCalendar() {
-            const icsContent = [
-                'BEGIN:VCALENDAR',
-                'VERSION:2.0',
-                'PRODID:-//Wedding Invitation//Myanmar//EN',
-                'CALSCALE:GREGORIAN',
-                'BEGIN:VEVENT',
-                'UID:htet-pan-wedding-20270211@wedding',
-                'DTSTAMP:20261225T000000Z',
-                'DTSTART:20270211T023000Z',
-                'DTEND:20270211T050000Z',
-                'SUMMARY:မင်္ဂလာဧည့်ခံပွဲ - မောင်ထက်မြက်လင်း & မပန်းအိဖြိုး',
-                'DESCRIPTION:ကျွန်ုပ်တို့၏ မင်္ဂလာအခမ်းအနားသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာဖြင့် ဖိတ်ကြားအပ်ပါသည်။',
-                'LOCATION:Htoo Tint Mobile (Ballroom 1), အင်ပင်လမ်း၊ အင်ပင်မြို့။',
-                'END:VEVENT',
-                'END:VCALENDAR'
-            ].join('\r\n');
-
-            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'wedding-htet-pan-2027.ics';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Calendar (.ics) ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
-        }
-
-        /* =============================================================
            2. CONFETTI / HEART BURST ANIMATION ON RSVP
            ============================================================= */
         function launchConfettiBurst() {
@@ -1196,7 +1213,38 @@
             });
         }
 
+        /* =============================================================
+           -0.5. FLOATING HEARTS ON ENVELOPE SCREEN
+           ============================================================= */
+        function initEnvelopeHearts() {
+            const container = document.getElementById('envelope-hearts');
+            if (!container) return;
+            const heartColors = [
+                'rgba(229, 201, 139, 0.85)', // gold light
+                'rgba(244, 114, 182, 0.78)', // soft pink
+                'rgba(255, 228, 230, 0.82)', // rose white
+                'rgba(197, 155, 72, 0.80)'   // gold
+            ];
+            const heartCount = 18;
+            for (let i = 0; i < heartCount; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'envelope-heart';
+                heart.innerHTML = '♥';
+                const left = Math.random() * 96 + 2;
+                const size = Math.random() * 18 + 12;
+                const duration = Math.random() * 6 + 6;
+                const delay = Math.random() * 8;
+                heart.style.left = left + '%';
+                heart.style.fontSize = size + 'px';
+                heart.style.color = heartColors[i % heartColors.length];
+                heart.style.animationDuration = duration + 's';
+                heart.style.animationDelay = delay + 's';
+                container.appendChild(heart);
+            }
+        }
+
         window.onload = function () {
+            initEnvelopeHearts();
             initShareLinks();
             renderBlessings();
             initVideoMusicSync();
